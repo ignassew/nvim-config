@@ -13,13 +13,14 @@ return {
         "neovim/nvim-lspconfig",
         dependencies = {
             -- Automatically install LSPs to stdpath for neovim
-            { "williamboman/mason.nvim", build = ":MasonUpdate" },
-            "williamboman/mason-lspconfig.nvim",
+            { "mason-org/mason.nvim", build = ":MasonUpdate" },
+            "mason-org/mason-lspconfig.nvim",
         },
     },
     -- LSP Loading UI
     { "j-hui/fidget.nvim", opts = {} },
-    { "folke/neodev.nvim", opts = {} },
+    -- Neovim Lua API completion/types for lua_ls
+    { "folke/lazydev.nvim", ft = "lua", opts = {} },
     -- Formatting
     { "nvimtools/none-ls.nvim", dependencies = { "nvim-lua/plenary.nvim" } },
     -- Autocompletion
@@ -83,7 +84,9 @@ return {
     {
         "luckasRanarison/tailwind-tools.nvim",
         dependencies = { "nvim-treesitter/nvim-treesitter" },
-        opts = {} -- your configuration
+        -- Don't let it configure tailwindcss through the deprecated
+        -- `require('lspconfig')` API; mason-lspconfig enables the server.
+        opts = { server = { override = false } },
     },
     {
         "windwp/nvim-ts-autotag",
