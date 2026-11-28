@@ -81,22 +81,6 @@ return {
     -- Autopairs
     { "windwp/nvim-autopairs", config = true },
     {
-        "zbirenbaum/copilot.lua",
-        event = "InsertEnter",
-        config = function ()
-            require("copilot").setup({
-                suggestion = { enabled = false },
-                panel = { enabled = false },
-            })
-        end,
-    },
-    {
-        "zbirenbaum/copilot-cmp",
-        config = function ()
-            require("copilot_cmp").setup()
-        end
-    },
-    {
         "luckasRanarison/tailwind-tools.nvim",
         dependencies = { "nvim-treesitter/nvim-treesitter" },
         opts = {} -- your configuration
