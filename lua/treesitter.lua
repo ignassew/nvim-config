@@ -14,7 +14,9 @@ local function attach(buf, lang)
     if not pcall(vim.treesitter.start, buf, lang) then
         return
     end
-    if not no_indent[lang] then
+    -- Only use treesitter indent when the language ships an indent query;
+    -- otherwise keep Vim's filetype indent (indent/<ft>.vim).
+    if not no_indent[lang] and vim.treesitter.query.get(lang, "indents") then
         vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
 end
@@ -27,9 +29,13 @@ vim.api.nvim_create_autocmd("FileType", {
         if not lang then
             return
         end
-        if vim.treesitter.language.add(lang) then
-            attach(buf, lang)
-        elseif vim.tbl_contains(ts.get_available(), lang) then
+        local managed = vim.tbl_contains(ts.get_available(), lang)
+        if not managed or vim.tbl_contains(ts.get_installed(), lang) then
+            -- Installed by nvim-treesitter, or bundled with Neovim (if at all)
+            if vim.treesitter.language.add(lang) then
+                attach(buf, lang)
+            end
+        else
             -- auto_install: fetch the missing parser, then attach
             ts.install(lang):await(function()
                 if vim.api.nvim_buf_is_valid(buf) then
